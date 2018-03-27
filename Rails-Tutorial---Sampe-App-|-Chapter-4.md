@@ -197,5 +197,146 @@ $ 2.5.0 :070 > (0..16).map { |i| 2**i}
 
 ## 4.3.3 Hashes and symbols
 
+**1. Define a hash with the keys ’one’, ’two’, and ’three’, and the values ’uno’, ’dos’, and ’tres’. Iterate over the hash, and for each key/value pair print out "’#{key}’ in Spanish is ’#{value}’".**
+```
+>> my_hash = { one: "uno", two: "dos", three: "tres"}
+>>   {:one=>"uno", :two=>"dos", :three=>"tres"} 
 
+>> my_hash.each do |key, value|
+>>     puts "#{key} in spanish is #{value}"
+>> end
 
+one in spanish is uno
+two in spanish is dos
+three in spanish is tres
+ => {:one=>"uno", :two=>"dos", :three=>"tres"} 
+
+```
+
+**2. Create three hashes called person1, person2, and person3, with first and last names under the keys :first and :last. Then create a params hash so that params[:father] is person1, params[:mother] is person2, and params[:child] is person3. Verify that, for example, params[:father][:first] has the right value.**
+```
+> person1 = { first: 'Felipe', last: 'Kosouski'}
+ => {:first=>"Felipe", :last=>"Kosouski"} 
+
+> person2 = { first: 'João', last: 'Santos'}
+ => {:first=>"João", :last=>"Santos"} 
+
+> person3 = { first: 'Gabriella', last: 'Carioca'}
+ => {:first=>"Gabriella", :last=>"Carioca"} 
+
+> params = { father: person1, mother: person2, child: person3}
+ => {:father=>{:first=>"Felipe", :last=>"Kosouski"}, :mother=>{:first=>"João", :last=>"Santos"}, :child=>{:first=>"Gabriella", :last=>"Carioca"}} 
+
+> params[:father][:first]
+ => "Felipe" 
+```
+
+**3. Define a hash with symbol keys corresponding to name, email, and a “password digest”, and values equal to your name, your email address, and a random string of 16 lower-case letters.**
+```
+> person = { name: "Felipe Kosouski", email: "felipe.kosouski@gmail.com", password_digest (('a'..'z').to_a.shuffle[0..15].join)}
+ => {:name=>"Felipe Kosouski", :email=>"felipe.kosouski@gmail.com", :password_digest=>"eisncqxpazlytufh"} 
+```
+
+**4. Find an online version of the Ruby API and read about the Hash method merge. What is the value of the following expression? `{ "a" => 100, "b" => 200 }.merge({ "b" => 300 })`**
+```
+ => {"a"=>100, "b"=>300} 
+The expression merges the two hashes. The duplicated key from the second hash will substitute the key => value from the first
+```
+
+## 4.4.1 Constructors
+
+**1. What is the literal constructor for the range of integers from 1 to 10?**
+```
+> n = (1..10)
+```
+
+**2. What is the constructor using the Range class and the new method? Hint: new takes two arguments in this context.**
+```
+> n1 = Range.new(1, 10)
+ => 1..10 
+```
+
+**3. Confirm using the == operator that the literal and named constructors from the previous two exercises are identical.**
+```
+> n == n1
+ => true 
+```
+
+## 4.4.2 Class inheritance
+
+**1. What is the class hierarchy for a range? For a hash? For a symbol?**
+```
+Range
+> (1..10).class
+ => Range 
+> (1..10).class.superclass
+ => Object 
+> (1..10).class.superclass.superclass
+ => BasicObject 
+> (1..10).class.superclass.superclass.superclass
+ => nil 
+
+Hash
+> b = {}
+ => {} 
+> b.class
+ => Hash 
+> b.class.superclass
+ => Object 
+> b.class.superclass.superclass
+ => BasicObject 
+> b.class.superclass.superclass.superclass
+ => nil 
+
+Symbol
+> :c.class
+ => Symbol 
+> :c.class.superclass
+ => Object 
+> :c.class.superclass.superclass
+ => BasicObject 
+> :c.class.superclass.superclass.superclass
+ => nil 
+```
+
+**2. Confirm that the method shown in Listing 4.15 works even if we replace self.reverse with just reverse.**
+```
+class Word < String
+  def palindrome?
+     self == reverse
+  end
+end
+ => :palindrome? 
+
+> s = Word.new("level")
+ => "level" 
+> s.palindrome?
+ => true 
+```
+
+## 4.4.3 Modifying built-in classes
+
+**1. Verify that “racecar” is a palindrome and “onomatopoeia” is not. What about the name of the South Indian language “Malayalam”? Hint: Downcase it first.**
+```
+> "racecar".palindrome?
+ => true 
+
+> "onomatopeia".palindrome?
+ => false 
+
+> "Malayalam".downcase().palindrome?
+ => true 
+```
+
+**2. Using Listing 4.16 as a guide, add a shuffle method to the String class. Hint: Refer to Listing 4.12.**
+```
+> class String
+>   def shuffle
+>     self.split('').shuffle.join
+>   end
+> end
+ => :shuffle 
+
+>> "foobar".shuffle
+ => "robaof" 
+```
