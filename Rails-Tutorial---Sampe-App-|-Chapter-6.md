@@ -209,4 +209,134 @@ user.valid?
 
 ## 6.2.4 Format validation
 
+**1. By pasting in the valid addresses from Listing 6.18 and invalid addresses from Listing 6.19 into the test string area at Rubular, confirm that the regex from Listing 6.21 matches all of the valid addresses and none of the invalid ones.**
+[See screenshot](https://imgur.com/piW454a)
 
+**2. As noted above, the email regex in Listing 6.21 allows invalid email addresses with consecutive dots in the domain name, i.e., addresses of the form foo@bar..com. Add this address to the list of invalid addresses in Listing 6.19 to get a failing test, and then use the more complicated regex shown in Listing 6.23 to get the test to pass.**
+```
+>> invalid_addresses = %w[user@example,com user_at_foo.org user.name@example.
+                           foo@bar_baz.com foo@bar+baz.com foo@bar..com]
+
+Failure:
+UserTest#test_email_validation_should_reject_invalid_addresses [/home/felipe/Documentos/Web5/sample_app/test/models/user_test.rb:47]:
+"foo@bar..com" should be invalid
+
+VALID_EMAIL_REGEX = /\A[\w+\-.]+@[a-z\d\-]+(\.[a-z\d\-]+)*\.[a-z]+\z/i
+
+rails test
+
+Finished in 1.31202s
+14 tests, 34 assertions, 0 failures, 0 errors, 0 skips
+```
+
+**3. Add foo@bar..com to the list of addresses at Rubular, and confirm that the regex shown in Listing 6.23 matches all the valid addresses and none of the invalid ones.**
+[See Screenshot](https://imgur.com/NW6VSsh)
+
+## 6.2.5 Uniqueness validation
+
+**1. Add a test for the email downcasing from Listing 6.32, as shown in Listing 6.33. This test uses the reload method for reloading a value from the database and the assert_equal method for testing equality. To verify that Listing 6.33 tests the right thing, comment out the before_save line to get to red, then uncomment it to get to green.**
+```
+test "email addresses should be saved as lower-case" do
+    mixed_case_email = "Foo@ExAMPle.CoM"
+    @user.email = mixed_case_email
+    @user.save
+    assert_equal mixed_case_email.downcase, @user.reload.email
+  end
+
+#before_save { self.email = email.downcase }
+> rails test
+Failure:
+UserTest#test_email_adresses_should_be_saved_as_lower-case [/home/felipe/Documentos/Web5/sample_app/test/models/user_test.rb:62]:
+Expected: "foo@example.com"
+  Actual: "Foo@ExAMPle.CoM"
+
+before_save { self.email = email.downcase }
+> rails test
+
+Finished in 0.66482s
+16 tests, 36 assertions, 0 failures, 0 errors, 0 skips
+
+```
+
+**2. By running the test suite, verify that the before_save callback can be written using the “bang” method email.downcase! to modify the email attribute directly, as shown in Listing 6.34.**
+```
+before_save { email.downcase! }
+
+> rails test
+Finished in 0.71629s
+16 tests, 36 assertions, 0 failures, 0 errors, 0 skips
+```
+
+## 6.3.2 User has secure password
+
+**1. Confirm that a user with valid name and email still isn’t valid overall.**
+```
+> user = User.new(name: "Felipe Kosouski", email: "felipe@email.com")
+ => #<User id: nil, name: "Felipe Kosouski", email: "felipe@email.com", created_at: nil, updated_at: nil, password_digest: nil> 
+> user.valid?
+  User Exists (0.3ms)  SELECT  1 AS one FROM "users" WHERE LOWER("users"."email") = LOWER(?) LIMIT ?  [["email", "felipe@email.com"], ["LIMIT", 1]]
+ => false 
+
+```
+
+**2. What are the error messages for a user with no password?**
+```
+> user.errors.full_messages
+ => ["Password can't be blank"] 
+```
+
+## 6.3.3 Minimum password standards
+
+**1. Confirm that a user with valid name and email but a too-short password isn’t valid.**
+```
+> user = User.new(name: "Felipe Kosouski", email: "email@example.com", password: "a" * 5, password_confirmation: "a" * 5)
+ => #<User id: nil, name: "Felipe Kosouski", email: "email@example.com", created_at: nil, updated_at: nil, password_digest: "$2a$10$vlCiD3Fa6aCrgcczSaILdue5snf8piy5NQgVQeuCS6x..."> 
+> user.valid?
+  User Exists (0.3ms)  SELECT  1 AS one FROM "users" WHERE LOWER("users"."email") = LOWER(?) LIMIT ?  [["email", "email@example.com"], ["LIMIT", 1]]
+ => false 
+```
+
+**2. What are the associated error messages?**
+```
+> user.errors.full_messages
+ => ["Password is too short (minimum is 6 characters)"] 
+```
+
+## 6.3.4 Creating and authenticating a user
+
+**1. Quit and restart the console, and then find the user created in this section.**
+```
+> exit
+
+> rails c
+
+> user = User.find_by(email: "felipe.kosouski@gmail.com")
+  User Load (0.4ms)  SELECT  "users".* FROM "users" WHERE "users"."email" = ? LIMIT ?  [["email", "felipe.kosouski@gmail.com"], ["LIMIT", 1]]
+ => #<User id: 1, name: "Felipe Kosouski", email: "felipe.kosouski@gmail.com", created_at: "2018-04-15 23:23:41", updated_at: "2018-04-15 23:23:41", password_digest: "$2a$10$ewSGHoM4Js/XLbu.9mDKQOItzL/UV6geLy05PRd/BfZ..."> 
+```
+
+**2. Try changing the name by assigning a new name and calling save. Why didn’t it work?**
+```
+> user.name = "New name"
+ => "New name" 
+2.5.0 :004 > user.save
+   (0.2ms)  begin transaction
+  User Exists (0.5ms)  SELECT  1 AS one FROM "users" WHERE LOWER("users"."email") = LOWER(?) AND ("users"."id" != ?) LIMIT ?  [["email", "felipe.kosouski@gmail.com"], ["id", 1], ["LIMIT", 1]]
+   (0.1ms)  rollback transaction
+ => false 
+
+> user.errors.full_messages
+ => ["Password can't be blank", "Password is too short (minimum is 6 characters)"]
+```
+
+**3. Update user’s name to use your name. Hint: The necessary technique is covered in Section 6.1.5.**
+```
+> user.update_attribute(:name, "John John")
+   (0.2ms)  begin transaction
+  SQL (0.7ms)  UPDATE "users" SET "name" = ?, "updated_at" = ? WHERE "users"."id" = ?  [["name", "John John"], ["updated_at", "2018-04-16 01:39:19.415322"], ["id", 1]]
+   (65.0ms)  commit transaction
+ => true 
+
+> user.name
+ => "John John" 
+```
