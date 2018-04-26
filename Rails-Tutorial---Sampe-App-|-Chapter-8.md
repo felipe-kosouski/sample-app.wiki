@@ -39,3 +39,79 @@ $ rails routes | grep 'sessions#' | wc -l
 ```
 Because in the form_for we defined the key url: and the value login_path to the hash, causing the URL to be posting to /login. And in the routes file we defined that the post to /login is routed to the create action in the sessions controller.
 ```
+
+## 8.1.3 Finding and authenticating a user
+
+**1. Using the Rails console, confirm each of the values in Table 8.2. Start with user = nil, and then use user = User.first. Hint: To coerce the result to a boolean value, use the bang-bang trick from Section 4.2.3, as in !!(user && user.authenticate(’foobar’)).**
+```
+> user = nil
+ => nil 
+
+> !!(user && user.authenticate('foobar'))
+ => false 
+
+> user = User.first
+  User Load (6.4ms)  SELECT  "users".* FROM "users" ORDER BY "users"."id" ASC LIMIT ?  [["LIMIT", 1]]
+ => #<User id: 1, name: "Rails Tutorial", email: "example@railstutorial.org", created_at: "2018-04-19 18:22:16", updated_at: "2018-04-19 18:22:16", password_digest: "$2a$10$WFr2uw8MRmDeEDtbu9fGVuWUMjIx9lfYFmrkcpqzvyj..."> 
+
+> !!(user && user.authenticate('foobar'))
+ => false 
+
+> !!(user && user.authenticate('123456'))
+ => true 
+
+```
+
+## 8.1.4 Rendering with a flash message
+
+**1. Verify in your browser that the sequence from Section 8.1.4 works correctly, i.e., that the flash message disappears when you click on a second page.**
+```
+Verified that the flash message disappear when you click on a second page
+```
+
+## 8.2.1 The log_in method
+
+**1. Log in with a valid user and inspect your browser’s cookies. What is the value of the session content? Hint: If you don’t know how to view your browser’s cookies, Google for it (Box 1.1).**
+```
+Found on the developers panel inside the Application pane. The value for session content is TzlZdklLeUxJU0t6ZFU0TXk0WmI1UGVpUjV6ZE4vWEtqLzJtTHJydGI2U1VKODE5VGdkZWJiSnRqWmNiaEROVC90SG1jbzZNbkRiS1hMaDNZcUJuc1FNV29sUXBIQ002UXJScDQvWUExWUpQem9MTXlXdVFwV2NnaGw5dGN1ZFpLcDFDc1cybG9ORVJwaURaeFNSM2RNQkYydDBmN2lQU2lTakpncDNZVDVRPS0tdTVaZFJIRCs0aFBqTmd1cjd2a29iQT09--99b7a90e5505670c0e87c2648280c9d087e66007
+```
+[See ScreenShot](https://imgur.com/hHvckNK)
+
+**2. What is the value of the Expires attribute from the previous exercise?**
+```
+The value for the Expires attribute is 1969-12-31T23:59:59.000Z
+```
+
+## 8.2.2 Current user
+
+**1. Confirm at the console that User.find_by(id: ...) returns nil when the corresponding user doesn’t exist.**
+```
+> User.find_by(id: 1213)
+  User Load (0.2ms)  SELECT  "users".* FROM "users" WHERE "users"."id" = ? LIMIT ?  [["id", 1213], ["LIMIT", 1]]
+ => nil 
+```
+
+**2. In a Rails console, create a session hash with key :user_id. By following the steps in Listing 8.17, confirm that the ||= operator works as required.**
+```
+> session = {}
+ => {} 
+> session[:user_id] = nil
+ => nil 
+
+> @current_user ||= User.find_by(id: session[:user_id])
+  User Load (0.4ms)  SELECT  "users".* FROM "users" WHERE "users"."id" IS NULL LIMIT ?  [["LIMIT", 1]]
+ => nil 
+
+> session[:user_id] = User.first.id
+  User Load (0.5ms)  SELECT  "users".* FROM "users" ORDER BY "users"."id" ASC LIMIT ?  [["LIMIT", 1]]
+ => 1 
+
+> @current_user ||= User.find_by(id: session[:user_id])
+  User Load (0.3ms)  SELECT  "users".* FROM "users" WHERE "users"."id" = ? LIMIT ?  [["id", 1], ["LIMIT", 1]]
+ => #<User id: 1, name: "Rails Tutorial", email: "example@railstutorial.org", created_at: "2018-04-19 18:22:16", updated_at: "2018-04-19 18:22:16", password_digest: "$2a$10$WFr2uw8MRmDeEDtbu9fGVuWUMjIx9lfYFmrkcpqzvyj..."> 
+
+> @current_user ||= User.find_by(id: session[:user_id])
+ => #<User id: 1, name: "Rails Tutorial", email: "example@railstutorial.org", created_at: "2018-04-19 18:22:16", updated_at: "2018-04-19 18:22:16", password_digest: "$2a$10$WFr2uw8MRmDeEDtbu9fGVuWUMjIx9lfYFmrkcpqzvyj..."> 
+```
+
+## 8.2.3 Changing the layout links
