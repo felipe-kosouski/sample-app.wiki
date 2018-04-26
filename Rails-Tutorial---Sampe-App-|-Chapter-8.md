@@ -115,3 +115,32 @@ The value for the Expires attribute is 1969-12-31T23:59:59.000Z
 ```
 
 ## 8.2.3 Changing the layout links
+
+**1. Using the cookie inspector in your browser (Section 8.2.1.1), remove the session cookie and confirm that the layout links revert to the non-logged-in state.**
+`After clearing the session cookies in the browser and reload the page, the menu changes to it's non logged state`
+[See Screenshot](https://imgur.com/gjfmEYO)
+
+**2. Log in again, confirming that the layout links change correctly. Then quit your browser and start it again to confirm that the layout links revert to the non-logged-in state. (If your browser has a “remember where I left off” feature that automatically restores the session, be sure to disable it in this step (Box 1.1).)**
+`Logged in again`
+[See Screenshot](https://imgur.com/aXjs1nA)
+
+`Left the browser and opened again.... non logged user links`
+[See Screenshot](https://imgur.com/yS4Q3fX)
+
+## 8.2.4 Testing layout changes
+
+**1. **
+
+**2. **
+
+##
+
+**1. **
+
+**2. **
+
+## 
+
+**1. **
+
+**2. **
