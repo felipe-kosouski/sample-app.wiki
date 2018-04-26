@@ -129,18 +129,76 @@ The value for the Expires attribute is 1969-12-31T23:59:59.000Z
 
 ## 8.2.4 Testing layout changes
 
-**1. **
+**1. Delete the bang ! in the Session helper’s logged_in? method and confirm that the test in Listing 8.23 is red.**
+```
+def logged_in?
+    current_user.nil?
+end
 
-**2. **
+$ rails test test/integration/users_login_test.rb
+FAIL["test_login_with_valid_information", Minitest::Result, 0.6799151059999531]
+ test_login_with_valid_information#Minitest::Result (0.68s)
+        Expected exactly 0 elements matching "a[href="/login"]", found 1..
+        Expected: 0
+          Actual: 1
+        test/integration/users_login_test.rb:16:in `block in <class:UsersLoginTest>'
 
-##
+  1/1: [======================================================] 100% Time: 00:00:00, Time: 00:00:00
+F
 
-**1. **
+Failure:
+UsersLoginTest#test_login_with_valid_information [/home/felipe/Documentos/Web5/sample_app/test/integration/users_login_test.rb:16]:
+Expected exactly 0 elements matching "a[href="/login"]", found 1..
+Expected: 0
+  Actual: 1
+```
 
-**2. **
+**2. Restore the ! to get back to green.**
+```
+def logged_in?
+    !current_user.nil?
+end
 
-## 
+$ rails test test/integration/users_login_test.rb
+# Running:
 
-**1. **
+  1/1: [======================================================] 100% Time: 00:00:00, Time: 00:00:00
+.
+Finished in 0.74608s
+1 tests, 6 assertions, 0 failures, 0 errors, 0 skips
+```
 
-**2. **
+## 8.2.5 Login upon signup
+
+**1. Is the test suite red or green if you comment out the log_in line in Listing 8.25?**
+```
+If we comment out the log_in @user line in listing 8.25, the tests will be red.
+
+FAIL["test_valid_signup_information", Minitest::Result, 0.7061426170000686]
+ test_valid_signup_information#Minitest::Result (0.71s)
+        Expected false to be truthy.
+        test/integration/users_signup_test.rb:31:in `block in <class:UsersSignupTest>'
+
+F 22/3: [=======                                               ] 13% Time: 00:00:00,  ETA: 00:00:05
+
+Failure:
+UsersSignupTest#test_valid_signup_information [/home/felipe/Documentos/Web5/sample_app/test/integration/users_signup_test.rb:31]:
+Expected false to be truthy.
+```
+
+**2. By using your text editor’s ability to comment out code, toggle back and forth between commenting out code in Listing 8.25 and confirm that the test suite toggles between red and green. (You will need to save the file between toggles.)**
+```
+It's confirmed that if we comment out that log_in line the tests will be red, and if we leave it there without commenting, the tests will be green.
+```
+
+## 8.3 Logging out
+
+**1. Confirm in a browser that the “Log out” link causes the correct changes in the site layout. What is the correspondence between these changes and the final three steps in Listing 8.31?**
+```
+Verified that the logout link works as expected. Once the redirect happens, the Account drop-down is replaced by the Log in link, which is what gets asserted in the last three lines of the test.
+```
+
+**2. By checking the site cookies, confirm that the session is correctly removed after logging out.**
+```
+The session is correctly removed after the log out action
+```
