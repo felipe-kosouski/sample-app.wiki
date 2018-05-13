@@ -75,6 +75,48 @@ Response body: <html><body>You are being <a href="http://www.example.com/login">
 
 ## 10.2.2 Requiring the right user
 
+**1. Why is it important to protect both the edit and update actions?**
+```
+To avoid conflicts and prevent unwanted users to edit information that doesn't belongs to them.
+```
+
+**2. Which action could you more easily test in a browser?**
+```
+I think it's the edit action, because if it doesn't works, the edit form will never be displayed correctly. 
+```
+
+## 10.2.3 Friendly forwarding
+
+**1. Write a test to make sure that friendly forwarding only forwards to the given URL the first time. On subsequent login attempts, the forwarding URL should revert to the default (i.e., the profile page). Hint: Add to the test in Listing 10.29 by checking for the right value of session[:forwarding_url].**
+```
+test "successful edit with friendly forwarding" do
+    get edit_user_path(@user)
+    log_in_as(@user)
+    assert_redirected_to edit_user_url(@user)
+    name  = "Foo Bar"
+    email = "foo@bar.com"
+    patch user_path(@user), params: { user: { name:  name,
+                                              email: email,
+                                              password:              "",
+                                              password_confirmation: "" } }
+    assert_not flash.empty?
+    assert_redirected_to @user
+    @user.reload
+    assert_equal name,  @user.name
+    assert_equal email, @user.email
+    log_in_as(@user)
+    assert_redirected_to user_url(@user)
+```
+
+**2. Put a debugger (Section 7.1.3) in the Sessions controller’s new action, then log out and try to visit /users/1/edit. Confirm in the debugger that the value of session[:forwarding_url] is correct. What is the value of request.get? for the new action? (Sometimes the terminal can freeze up or act strangely when you’re using the debugger; use your technical sophistication (Box 1.1) to resolve any issues.)**
+```
+session[:forwarding_url] -> "http://0.0.0.0:3000/users/1/edit"
+
+request.get? true
+```
+
+## 10.3 Showing all users
+
 
 
 
