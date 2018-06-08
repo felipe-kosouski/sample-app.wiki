@@ -67,8 +67,43 @@ No, it's not valid
 
 **1. Set user to the first user in the database. What happens when you execute the command micropost = user.microposts.create(content: "Lorem ipsum")?**
 ```
+When we execute the command, a micropost for the first user is created.
+
+> user = User.first
+  User Load (0.1ms)  SELECT  "users".* FROM "users" ORDER BY "users"."id" ASC LIMIT ?  [["LIMIT", 1]]
+ => #<User id: 1, name: "Example User", email: "example@railstutorial.org", created_at: "2018-05-14 03:40:56", updated_at: "2018-05-14 03:40:56", password_digest: "$2a$10$JqSvRrsC13NLRIzS3F86CuaYSeZI289HSgsnz4jYtmg...", remember_digest: nil, admin: true, activation_digest: nil, activated: false, activated_at: nil, reset_digest: nil, reset_sent_at: nil>
+2.5.0 :002 > micropost = user.microposts.create(content: "Lorem ipsum")
+   (0.1ms)  begin transaction
+  SQL (0.5ms)  INSERT INTO "microposts" ("content", "user_id", "created_at", "updated_at") VALUES (?, ?, ?, ?)  [["content", "Lorem ipsum"], ["user_id", 1], ["created_at", "2018-06-08 23:04:35.017363"], ["updated_at", "2018-06-08 23:04:35.017363"]]
+   (2.1ms)  commit transaction
+ => #<Micropost id: 2, content: "Lorem ipsum", user_id: 1, created_at: "2018-06-08 23:04:35", updated_at: "2018-06-08 23:04:35">
 ```
 
 **2. The previous exercise should have created a micropost in the database. Confirm this by running user.microposts.find(micropost.id). What if you write micropost instead of micropost.id?**
+```
+Confirmed
+> user.microposts.find(micropost.id)
+  Micropost Load (0.3ms)  SELECT  "microposts".* FROM "microposts" WHERE "microposts"."user_id" = ? AND "microposts"."id" = ? LIMIT ?  [["user_id", 1], ["id", 2], ["LIMIT", 1]]
+ => #<Micropost id: 2, content: "Lorem ipsum", user_id: 1, created_at: "2018-06-08 23:04:35", updated_at: "2018-06-08 23:04:35">
+
+If we write just micropost instead of micropost.id, we'll get an error saying that we need to pass an id instead of a instance of active record.
+
+> user.microposts.find(micropost)
+Traceback (most recent call last):
+        1: from (irb):4
+ArgumentError (You are passing an instance of ActiveRecord::Base to `find`. Please pass the id of the object by calling `.id`.)
+```
 
 **3. What is the value of user == micropost.user? How about user.microposts.first == micropost?**
+```
+> user == micropost.user
+ => true
+
+> user.microposts.first == micropost
+  Micropost Load (0.3ms)  SELECT  "microposts".* FROM "microposts" WHERE "microposts"."user_id" = ? ORDER BY "microposts"."id" ASC LIMIT ?  [["user_id", 1], ["LIMIT", 1]]
+ => false
+```
+
+## 13.1.4 Micropost refinements
+
+**1. **
