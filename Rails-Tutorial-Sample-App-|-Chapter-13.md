@@ -214,3 +214,31 @@ Fake Chuck Norris Fact
 
 ## 13.2.3 Profile micropost tests
 
+**1. Comment out the application code needed to change the two ’h1’ lines in Listing 13.28 from green to red.**
+```
+<section class="user_info">
+      <h1>
+        <%#= gravatar_for @user %>
+        <%#= @user.name %>
+      </h1>
+</section>
+
+UsersProfileTest#test_profile_display [/Users/felipekosouski/Workspace/Web5/sampleapp/test/integration/users_profile_test.rb:14]:
+<Michael Example> expected but was
+<>..
+Expected 0 to be >= 1.
+```
+
+**2. Update Listing 13.28 to test that will_paginate appears only once. Hint: Refer to Table 5.2.**
+```
+assert_select 'div.pagination', count: 1
+```
+
+## 13.3.1 Micropost access control
+
+**1. Why is it a bad idea to leave a copy of logged_in_user in the Users controller?**
+```
+Because of the DRY principle in Rails, the repetition of code is a bad practice.
+```
+
+## 13.3.1 Micropost access control
