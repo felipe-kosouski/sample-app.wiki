@@ -106,4 +106,111 @@ ArgumentError (You are passing an instance of ActiveRecord::Base to `find`. Plea
 
 ## 13.1.4 Micropost refinements
 
-**1. **
+**1. How does the value of Micropost.first.created_at compare to Micropost.last.created_at?**
+```
+They are different. The first is always getting the most recent.
+
+> Micropost.last.created_at
+  Micropost Load (0.3ms)  SELECT  "microposts".* FROM "microposts" ORDER BY "microposts"."created_at" ASC LIMIT ?  [["LIMIT", 1]]
+ => Fri, 08 Jun 2018 19:14:31 UTC +00:00
+
+2.5.0 :003 > Micropost.first.created_at
+  Micropost Load (0.2ms)  SELECT  "microposts".* FROM "microposts" ORDER BY "microposts"."created_at" DESC LIMIT ?  [["LIMIT", 1]]
+ => Fri, 08 Jun 2018 23:04:35 UTC +00:00
+```
+
+**2. What are the SQL queries for Micropost.first and Micropost.last? Hint: They are printed out by the console.**
+```
+> Micropost.first
+  Micropost Load (0.2ms)  SELECT  "microposts".* FROM "microposts" ORDER BY "microposts"."created_at" DESC LIMIT ?  [["LIMIT", 1]]
+
+Micropost.last
+  Micropost Load (0.2ms)  SELECT  "microposts".* FROM "microposts" ORDER BY "microposts"."created_at" ASC LIMIT ?  [["LIMIT", 1]]
+```
+
+**3. Let user be the first user in the database. What is the id of its first micropost? Destroy the first user in the database using the destroy method, then confirm using Micropost.find that the user’s first micropost was also destroyed.**
+```
+It's first micropost have the id = 2
+
+> user.microposts.first
+  Micropost Load (0.2ms)  SELECT  "microposts".* FROM "microposts" WHERE "microposts"."user_id" = ? ORDER BY "microposts"."created_at" DESC LIMIT ?  [["user_id", 1], ["LIMIT", 1]]
+ => #<Micropost id: 2, content: "Lorem ipsum", user_id: 1, created_at: "2018-06-08 23:04:35", updated_at: "2018-06-08 23:04:35">
+
+> user.destroy
+   (0.1ms)  begin transaction
+  Micropost Load (0.2ms)  SELECT "microposts".* FROM "microposts" WHERE "microposts"."user_id" = ? ORDER BY "microposts"."created_at" DESC  [["user_id", 1]]
+  SQL (0.5ms)  DELETE FROM "microposts" WHERE "microposts"."id" = ?  [["id", 2]]
+  SQL (0.1ms)  DELETE FROM "microposts" WHERE "microposts"."id" = ?  [["id", 1]]
+  SQL (0.2ms)  DELETE FROM "users" WHERE "users"."id" = ?  [["id", 1]]
+   (6.6ms)  commit transaction
+ => #<User id: 1, name: "Example User", email: "example@railstutorial.org", created_at: "2018-05-14 03:40:56", updated_at: "2018-05-14 03:40:56", password_digest: "$2a$10$JqSvRrsC13NLRIzS3F86CuaYSeZI289HSgsnz4jYtmg...", remember_digest: nil, admin: true, activation_digest: nil, activated: false, activated_at: nil, reset_digest: nil, reset_sent_at: nil>
+
+2.5.0 :010 > Micropost.find(2)
+  Micropost Load (0.2ms)  SELECT  "microposts".* FROM "microposts" WHERE "microposts"."id" = ? ORDER BY "microposts"."created_at" DESC LIMIT ?  [["id", 2], ["LIMIT", 1]]
+Traceback (most recent call last):
+        1: from (irb):10
+ActiveRecord::RecordNotFound (Couldn't find Micropost with 'id'=2)
+
+The micropost was deleted with the user
+```
+
+## 13.2.1 Rendering microposts
+
+**1. As mentioned briefly in Section 7.3.3, helper methods like time_ago_in_words are available in the Rails console via the helper object. Using helper, apply time_ago_in_words to 3.weeks.ago and 6.months.ago.**
+```
+> helper.time_ago_in_words(3.weeks.ago)
+ => "21 days"
+
+> helper.time_ago_in_words(6.months.ago)
+ => "6 months"
+```
+
+**2. What is the result of helper.time_ago_in_words(1.year.ago)?**
+```
+> helper.time_ago_in_words(1.year.ago)
+ => "about 1 year"
+```
+
+**3. What is the Ruby class for a page of microposts? Hint: Use the code in Listing 13.23 as your model, and call the class method on paginate with the argument page: nil.**
+```
+It's an ActiveRecord_AssociationRelation
+
+> user.microposts.paginate(page: nil).class
+ => Micropost::ActiveRecord_AssociationRelation
+```
+
+## 13.2.2 Sample microposts
+
+**1. See if you can guess the result of running (1..10).to_a.take(6). Check at the console to see if your guess is right.**
+```
+It'll take the first 6 numbers out of 10
+
+> (1..10).to_a.take(6)
+ => [1, 2, 3, 4, 5, 6]
+```
+
+**2. Is the to_a method in the previous exercise necessary?**
+```
+No, it isn't necessary, the result is the same as in the other exercise
+
+> (1..10).take(6)
+ => [1, 2, 3, 4, 5, 6]
+```
+
+**3. Faker has a huge number of occasionally amusing applications. By consulting the Faker documentation, learn how to print out a fake university name, a fake phone number, a fake Hipster Ipsum sentence, and a fake Chuck Norris fact.**
+```
+Fake University name
+> Faker::University.name
+
+Fake phone number
+> Faker::PhoneNumber.phone_number
+
+Fake hipster ipsum
+> Faker::Hipster.sentence
+
+Fake Chuck Norris Fact
+> Faker::ChuckNorris.fact
+```
+
+## 13.2.3 Profile micropost tests
+
