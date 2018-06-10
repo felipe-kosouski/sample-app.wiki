@@ -241,4 +241,8 @@ assert_select 'div.pagination', count: 1
 Because of the DRY principle in Rails, the repetition of code is a bad practice.
 ```
 
-## 13.3.1 Micropost access control
+## 13.3.2 Creating microposts
+
+**1. **
+
+**2. **
