@@ -243,6 +243,46 @@ Because of the DRY principle in Rails, the repetition of code is a bad practice.
 
 ## 13.3.2 Creating microposts
 
-**1. **
+**1. Refactor the Home page to use separate partials for the two branches of the if-else statement.**
+```
+Created the partials _microposts.html.erb and _welcome.html.erb, and refactored the home page like below.
 
-**2. **
+<% if logged_in? %>
+  <%= render 'microposts' %>
+<% else %>
+  <%= render 'welcome' %>
+<% end %>
+```
+
+## 13.3.3 A proto-feed
+
+**1. Use the newly created micropost UI to create the first real micropost. What are the contents of the INSERT command in the server log?**
+```
+Started POST "/microposts" for 127.0.0.1 at 2018-06-10 18:23:53 -0300
+Processing by MicropostsController#create as HTML
+  Parameters: {"utf8"=>"✓", "authenticity_token"=>"gJ+xp+kkPRRipQD172mp//XNb5DTW0ilhDwfeQ19sMjcdYCTgJqtpt24HTKqrUfuQyYmZ5hrvH+fIoQWh5tdfg==", "micropost"=>{"content"=>"ta funcionando"}, "commit"=>"Post"}
+  User Load (0.2ms)  SELECT  "users".* FROM "users" WHERE "users"."id" = ? LIMIT ?  [["id", 1], ["LIMIT", 1]]
+   (0.0ms)  begin transaction
+  SQL (0.4ms)  INSERT INTO "microposts" ("content", "user_id", "created_at", "updated_at") VALUES (?, ?, ?, ?)  [["content", "ta funcionando"], ["user_id", 1], ["created_at", "2018-06-10 21:23:53.104227"], ["updated_at", "2018-06-10 21:23:53.104227"]]
+   (6.3ms)  commit transaction
+Redirected to http://0.0.0.0:3000/
+Completed 302 Found in 11ms (ActiveRecord: 6.9ms)
+
+Only the INSERT command
+INSERT INTO "microposts" ("content", "user_id", "created_at", "updated_at") VALUES (?, ?, ?, ?)  [["content", "ta funcionando"], ["user_id", 1], ["created_at", "2018-06-10 21:23:53.104227"], ["updated_at", "2018-06-10 21:23:53.104227"]]
+```
+
+**2. In the console, set user to the first user in the database. Confirm that the values of by Micropost.where("user_id = ?", user.id), user.microposts, and user.feed are all the same. Hint: It’s probably easiest to compare directly using ==.**
+```
+> Micropost.where("user_id = ?", user.id) == user.microposts
+  Micropost Load (0.5ms)  SELECT "microposts".* FROM "microposts" WHERE "microposts"."user_id" = ? ORDER BY "microposts"."created_at" DESC  [["user_id", 1]]
+  Micropost Load (0.3ms)  SELECT "microposts".* FROM "microposts" WHERE (user_id = 1) ORDER BY "microposts"."created_at" DESC
+ => true
+
+> Micropost.where("user_id = ?", user.id) == user.feed
+ => true
+```
+
+## 13.3.4 Destroying microposts
+
+**1. **
