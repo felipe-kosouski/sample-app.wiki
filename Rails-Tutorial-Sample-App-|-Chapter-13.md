@@ -397,6 +397,6 @@ Done
 
 **1. Upload a large image and confirm directly that the resizing is working in production. Does the resizing work even if the image isn’t square?**
 ```
-=/ not working
+Yes, it's working
 ```
 
