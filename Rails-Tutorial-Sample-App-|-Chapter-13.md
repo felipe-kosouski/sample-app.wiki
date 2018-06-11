@@ -285,4 +285,118 @@ INSERT INTO "microposts" ("content", "user_id", "created_at", "updated_at") VALU
 
 ## 13.3.4 Destroying microposts
 
-**1. **
+**1. Create a new micropost and then delete it. What are the contents of the DELETE command in the server log?**
+```
+Started DELETE "/microposts/302" for 127.0.0.1 at 2018-06-10 23:20:07 -0300
+Processing by MicropostsController#destroy as HTML
+  Parameters: {"authenticity_token"=>"JfR7IfXOS7u/84QUVEjvLusziTKItpbeTD4+J/Y+WEN5HkoVnHDbCQDumdMRjAE/XdjAxcOGYgRXIKVIfNi19Q==", "id"=>"302"}
+  User Load (0.2ms)  SELECT  "users".* FROM "users" WHERE "users"."id" = ? LIMIT ?  [["id", 1], ["LIMIT", 1]]
+  Micropost Load (0.1ms)  SELECT  "microposts".* FROM "microposts" WHERE "microposts"."user_id" = ? AND "microposts"."id" = ? ORDER BY "microposts"."created_at" DESC LIMIT ?  [["user_id", 1], ["id", 302], ["LIMIT", 1]]
+   (0.0ms)  begin transaction
+  SQL (0.8ms)  DELETE FROM "microposts" WHERE "microposts"."id" = ?  [["id", 302]]
+   (1.5ms)  commit transaction
+Redirected to http://0.0.0.0:3000/
+Completed 302 Found in 6ms (ActiveRecord: 2.6ms)
+
+Just the DELETE command
+DELETE FROM "microposts" WHERE "microposts"."id" = ?  [["id", 302]]
+```
+
+**2. Confirm directly in the browser that the line redirect_to request.referrer || root_url can be replaced with the line redirect_back(fallback_location: root_url). (This method was added in Rails 5.)**
+```
+It's confirmed. After changing the line in the destroy action, we are redirected back to the page where the DELETE request came from at first.
+```
+
+## 13.3.5 Micropost tests
+
+**1. For each of the four scenarios indicated by comments in Listing 13.55 (starting with “Invalid submission”), comment out application code to get the corresponding test to red, then uncomment to get back to green.**
+```
+Done
+```
+
+**2. Add tests for the sidebar micropost count (including proper pluralization). Listing 13.57 will help get you started.**
+```
+test "micropost sidebar count" do
+    log_in_as(@user)
+    get root_path
+    assert_match "#{@user.microposts.count} microposts", response.body
+    # User with zero microposts
+    other_user = users(:malory)
+    log_in_as(other_user)
+    get root_path
+    assert_match "0 microposts", response.body
+    other_user.microposts.create!(content: "A micropost")
+    get root_path
+    assert_match "1 micropost", response.body
+end
+
+$ rails test
+Finished in 2.22886s
+54 tests, 302 assertions, 0 failures, 0 errors, 0 skips
+```
+
+## 13.4.1 Basic image upload
+
+**1. Upload a micropost with attached image. Does the result look too big? (If so, don’t worry; we’ll fix it in Section 13.4.3).**
+``` 
+Yes, the image appears really big.
+```
+
+**2. Following the template in Listing 13.63, write a test of the image uploader in Section 13.4. As preparation, you should add an image to the fixtures directory (using, e.g, cp app/assets/images/rails.png test/fixtures/). The additional assertions in Listing 13.63 check both for a file upload field on the Home page and for a valid image attribute on the micropost resulting from valid submission. Note the use of the special fixture_file_upload method for uploading files as fixtures inside tests.18 Hint: To check for a valid picture attribute, use the assigns method mentioned in Section 11.3.3 to access the micropost in the create action after valid submission.**
+```
+test "micropost interface" do
+    log_in_as(@user)
+    get root_path
+    assert_select 'div.pagination'
+    assert_select 'input[type=file]'
+    # Invalid submission
+    post microposts_path, micropost: { content: "" }
+    assert_select 'div#error_explanation'
+    # Valid submission
+    content = "This micropost really ties the room together"
+    picture = fixture_file_upload('test/fixtures/rails.png', 'image/png')
+    assert_difference 'Micropost.count', 1 do
+      post microposts_path, micropost: { content: content, picture: picture }
+    end
+    assert @user.microposts.paginate(page: 1).first.picture?
+    follow_redirect!
+    assert_match content, response.body
+    # Delete a post.
+    assert_select 'a', 'delete'
+    first_micropost = @user.microposts.paginate(page: 1).first
+    assert_difference 'Micropost.count', -1 do
+      delete micropost_path(first_micropost)
+    end
+    # Visit a different user.
+    get user_path(users(:archer))
+    assert_select 'a', { text: 'delete', count: 0 }
+end
+```
+
+## 13.4.2 Image validation
+
+**1. What happens if you try uploading an image bigger than 5 megabytes?**
+[See Screenshot](https://imgur.com/sfgbQdA)
+
+**2. What happens if you try uploading a file with an invalid extension?**
+```
+I don't really know if there is something wrong, but i can't upload a file that isn't an image, it's blocked by the finder/explorer archive manager when I try to select a file that isn't an image.
+```
+
+## 13.4.3 Image resizing
+
+**1. Upload a large image and confirm directly that the resizing is working. Does the resizing work even if the image isn’t square?**
+`Yes, it works` [See Screenshot](https://imgur.com/2QtH06E)
+
+**2. If you completed the image upload test in Listing 13.63, at this point your test suite may be giving you a confusing error message. Fix this issue by configuring CarrierWave to skip image resizing in tests using the initializer file shown in Listing 13.68.**
+```
+Done
+```
+
+## 13.4.4 Image upload in production
+
+**1. Upload a large image and confirm directly that the resizing is working in production. Does the resizing work even if the image isn’t square?**
+```
+=/ not working
+```
+
