@@ -186,4 +186,102 @@ Because it uses the same partial
 
 ## 14.2.4 A working follow button the standard way
 
+**1. Follow and unfollow /users/2 through the web. Did it work?**
+```
+Yes, it worked.
+```
+
+**2. According to the server log, which templates are rendered in each case?**
+```
+Rendering users/show.html.erb within layouts/application
+Rendered users/_follow.html.erb (1.9ms)
+Rendered users/_follow_form.html.erb (6.5ms)
+Rendered users/show.html.erb within layouts/application (18.0ms)
+Rendered layouts/_rails_default.html.erb (29.8ms)
+Rendered layouts/_shim.html.erb (0.3ms)
+Rendered layouts/_header.html.erb (2.5ms)
+Rendered layouts/_footer.html.erb (0.5ms)
+
+All these templates are rendered in both cases
+```
+
+## 14.2.5 A working follow button with Ajax
+
+**1. Unfollow and refollow /users/2 through the web. Did it work?**
+```
+Yes, it worked.
+```
+
+**2. According to the server log, which templates are rendered in each case?**
+```
+When we unfollow a user, the template users/_follow.html.erb is rendered. and when we follow a user, the template users/_unfollow.html.erb is rendered.
+```
+
+## 14.2.6 Following tests
+
+**1. By commenting and uncommenting each of the lines in the respond_to blocks (Listing 14.36), verify that the tests are testing the right things. Which test fails in each case?**
+```
+When commenting the line
+   format.html { redirect_to @user }
+
+The test_should_follow_a_user_the_standard_way fails
+
+And when commenting the line
+   format.js
+
+The test_should_follow_a_user_with_Ajax fails
+```
+
+**2. What happens if you delete one of the occurrences of xhr: true in Listing 14.40? Explain why this is a problem, and why the procedure in the previous exercise would catch it.**
+```
+The tests are still green, because it goes for either html or js. The procedure in the previous exercise would catch it because we define what we need.
+```
+
+## 14.3.1 Motivation and strategy
+
+**1. Assuming the micropost’s ids are numbered sequentially, with larger numbers being more recent, what would user.feed.map(&:id) return for the feed shown in Figure 14.22? Hint: Recall the default scope from Section 13.1.4.**
+```
+[10, 9, 7, 5, 4, 2, 1]
+```
+
+## 14.3.2 A first feed implementation
+
+**1. In Listing 14.44, remove the part of the query that finds the user’s own posts. Which test in Listing 14.42 breaks?**
+```
+Micropost.where("user_id IN (?)", id)
+
+# Posts from self
+    michael.microposts.each do |post_self|
+      assert michael.feed.include?(post_self)
+    end
+```
+
+**2. In Listing 14.44, remove the part of the query that finds the followed users’ posts. Which test in Listing 14.42 breaks?**
+```
+Micropost.where("user_id = ?", following_ids)
+
+# Posts from followed user
+    lana.microposts.each do |post_following|
+      assert michael.feed.include?(post_following)
+    end
+```
+
+**3. How could you change the query in Listing 14.44 to have the feed erroneously return microposts of unfollowed users, thereby breaking the third test in Listing 14.42? Hint: Returning all the microposts would do the trick.**
+```
+Micropost.all
+
+# Posts from unfollowed user
+    archer.microposts.each do |post_unfollowed|
+      assert_not michael.feed.include?(post_unfollowed)
+    end
+```
+
+## 14.3.3 Subselects
+
+**1. Write an integration test to verify that the first page of the feed appears on the Home page as required. A template appears in Listing 14.49.**
+
+**2. Note that Listing 14.49 escapes the expected HTML using CGI.escapeHTML (which is closely related to the CGI.escape method we used in Section 11.2.3 to escape URLs). Why is escaping the HTML necessary in this case? Hint: Try removing the escaping and carefully inspect the page source for the micropost content that doesn’t match. Using the search feature of your terminal shell (Cmd-F on Ctrl-F on most systems) to find the word “sorry” may prove particularly helpful.**
+
+
+
 
