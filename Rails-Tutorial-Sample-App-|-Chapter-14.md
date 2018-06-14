@@ -10,7 +10,7 @@ It would get and array of all the users that the user with the passed id is foll
 
 **2. By referring again to Figure 14.7, determine the ids of user.following for the user with id equal to 2. What would the value of user.following.map(&:id) be for this user?**
 ```
-
+[1]
 ```
 
 ## 14.1.2 User/relationship associations
